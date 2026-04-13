@@ -1,0 +1,4 @@
+/* Category styles */
+:host {
+  display: block;
+}

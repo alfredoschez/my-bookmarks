@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:C:/Users/alfre/source/repos/my-bookmarks/backend/prisma/dev.db"
+}
+
+model Tenant {
+  id         Int        @id @default(autoincrement())
+  name       String
+  logoUrl    String?
+  users      User[]
+  categories Category[]
+  bookmarks  Bookmark[]
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  email     String     @unique
+  role      String     // 'ADMIN' | 'USER'
+  language  String     @default("es") // 'es' | 'en'
+  tenantId  Int
+  tenant    Tenant     @relation(fields: [tenantId], references: [id])
+  bookmarks Bookmark[]
+}
+
+model Category {
+  id        Int        @id @default(autoincrement())
+  name      String
+  parentId  Int?
+  tenantId  Int
+  tenant    Tenant     @relation(fields: [tenantId], references: [id])
+  parent    Category?  @relation("SubCategories", fields: [parentId], references: [id])
+  children  Category[] @relation("SubCategories")
+  bookmarks Bookmark[]
+}
+
+model Bookmark {
+  id          Int      @id @default(autoincrement())
+  url         String
+  title       String
+  description String?
+  categoryId  Int?
+  userId      Int
+  tenantId    Int
+  isPrivate   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  category Category? @relation(fields: [categoryId], references: [id])
+  user     User     @relation(fields: [userId], references: [id])
+  tenant   Tenant   @relation(fields: [tenantId], references: [id])
+}

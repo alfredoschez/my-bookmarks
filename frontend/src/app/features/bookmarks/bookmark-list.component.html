@@ -1,0 +1,98 @@
+<div class="p-8 max-w-7xl mx-auto" *transloco="let t">
+  <header class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-10">
+    <div class="min-w-0">
+      <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight text-balance">{{ t('bookmarks') }}</h1>
+      <p class="text-slate-500 mt-1 font-medium">{{ t('welcome') }}, Alfredo</p>
+    </div>
+    <button (click)="openAddModal()" class="btn-primary flex items-center gap-2 shadow-lg shadow-primary-500/20" aria-label="Add new bookmark">
+      <ng-icon name="lucidePlus" />
+      <span class="font-bold underline decoration-white/30 underline-offset-4">{{ t('add_link') }}</span>
+    </button>
+  </header>
+
+  @if (isAddModalOpen()) {
+    <app-add-bookmark (close)="closeAddModal()" (save)="onSaveBookmark($event)" />
+  }
+
+  <div class="relative mb-8 group">
+    <ng-icon name="lucideSearch" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl group-focus-within:text-primary-500 transition-colors" />
+    <input 
+      type="text" 
+      [value]="searchQuery()"
+      (input)="searchQuery.set($any($event.target).value)"
+      [placeholder]="t('search')"
+      aria-label="Search bookmarks"
+      class="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all shadow-sm"
+    >
+  </div>
+
+  @if (bookmarkService.isLoading()) {
+    <div class="flex flex-col items-center justify-center py-32 animate-in fade-in duration-500">
+      <ng-icon name="lucideLoader" class="text-5xl text-primary-600 animate-spin mb-4" />
+      <p class="text-slate-400 font-medium tracking-wide">Cargando marcadores…</p>
+    </div>
+  } @else if (bookmarkService.error()) {
+    <div class="p-8 bg-red-50 border border-red-100 rounded-2xl text-red-700 flex items-center gap-4 animate-in slide-in-from-top-4 duration-300">
+      <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-2xl flex-shrink-0">⚠️</div>
+      <div>
+        <h2 class="font-bold text-lg">Error de conexión</h2>
+        <p class="text-sm opacity-90">No pudimos conectar con la base de datos de marcadores. Por favor, verifica tu conexión.</p>
+      </div>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      @for (bookmark of bookmarks(); track bookmark.id) {
+        <article class="card p-6 group flex flex-col h-full hover:-translate-y-1 active:translate-y-0 duration-300">
+          <div class="flex justify-between items-start mb-5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-3 py-1 bg-primary-50 text-primary-700 text-[10px] font-black rounded-lg uppercase tracking-widest truncate border border-primary-100">
+                {{ bookmark.category?.name || 'General' }}
+              </span>
+              @if (bookmark.isPrivate) {
+                <span class="flex items-center gap-1.5 px-2 py-1 bg-slate-50 text-slate-500 text-[10px] font-bold rounded-lg border border-slate-100">
+                  <ng-icon name="lucideLock" aria-label="Private link" />
+                  {{ t('private') }}
+                </span>
+              } @else {
+                 <span class="flex items-center gap-1.5 px-2 py-1 bg-green-50 text-green-600 text-[10px] font-bold rounded-lg border border-green-100">
+                  <ng-icon name="lucideGlobe" aria-label="Shared link" />
+                  {{ t('shared') }}
+                </span>
+              }
+            </div>
+            <button class="text-slate-300 hover:text-slate-600 hover:bg-slate-50 rounded-lg p-1.5 transition-all" [aria-label]="'Options for ' + bookmark.title">
+              <ng-icon name="lucideMoreVertical" />
+            </button>
+          </div>
+
+          <h3 class="font-bold text-xl text-slate-800 leading-snug mb-3 line-clamp-2 text-balance group-hover:text-primary-700 transition-colors">
+            {{ bookmark.title }}
+          </h3>
+          
+          <p class="text-slate-500 text-sm flex-1 line-clamp-3 mb-6 leading-relaxed">
+            {{ bookmark.description }}
+          </p>
+
+          <div class="pt-5 border-t border-slate-100 flex justify-between items-center mt-auto">
+            <span class="text-xs text-slate-400 font-bold tabular-nums tracking-tight">{{ bookmark.createdAt | date:'longDate' }}</span>
+            <div class="flex gap-2">
+              <button (click)="onDeleteBookmark(bookmark.id)" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-red-600 hover:bg-red-50 transition-all" aria-label="Delete bookmark">
+                <ng-icon name="lucideTrash2" />
+              </button>
+              <a [href]="bookmark.url" target="_blank" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-primary-600 transition-all active:scale-95 group/link">
+                <span>{{ t('visit') || 'Visitar' }}</span>
+                <ng-icon name="lucideExternalLink" class="group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" />
+              </a>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <div class="col-span-full py-32 text-center bg-white border-2 border-dashed border-slate-200 rounded-3xl">
+          <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-4xl mx-auto mb-4 grayscale">🔖</div>
+          <p class="text-slate-500 font-bold text-xl">{{ t('no_bookmarks') }}…</p>
+          <p class="text-slate-400 text-sm mt-2">Empieza a añadir tus enlaces favoritos ahora.</p>
+        </div>
+      }
+    </div>
+  }
+</div>

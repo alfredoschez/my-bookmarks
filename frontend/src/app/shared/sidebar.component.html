@@ -1,0 +1,45 @@
+<aside class="w-64 border-r border-slate-200 h-screen bg-white shadow-sm flex flex-col pt-6 pb-4" *transloco="let t">
+  <div class="px-6 mb-8">
+    <app-tenant-logo [tenantName]="currentTenantName()" [logoUrl]="currentLogoUrl()" />
+  </div>
+
+  <nav class="flex-1 px-3 space-y-1">
+    <div class="flex items-center justify-between px-3 py-2 mb-4 bg-slate-50 rounded-lg border border-slate-100">
+       <div class="flex items-center gap-2">
+          <ng-icon name="lucideGlobe" class="text-slate-400" />
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ t('language') }}</span>
+       </div>
+       <select 
+         (change)="switchLang($any($event.target).value)"
+         [value]="currentLang()"
+         class="text-xs font-bold bg-transparent border-none focus:ring-0 cursor-pointer text-primary-600 hover:text-primary-700 transition-colors">
+         <option value="es">ES</option>
+         <option value="en">EN</option>
+       </select>
+    </div>
+
+    @for (item of menuItems(); track item.key) {
+      <a 
+        [routerLink]="item.route" 
+        routerLinkActive="bg-primary-50 text-primary-700 font-bold"
+        [routerLinkActiveOptions]="{exact: true}"
+        class="flex items-center gap-3 px-3 py-2.5 text-slate-600 rounded-xl hover:bg-slate-50 hover:text-slate-900 transition-all group mb-0.5"
+      >
+        <ng-icon [name]="item.icon" class="text-xl group-hover:text-primary-600 transition-colors" />
+        <span class="font-medium tracking-tight">{{ t(item.key) }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="px-3 mt-auto">
+    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+       <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-2">{{ t('admin') || 'ADMIN' }}</p>
+       <button 
+         class="w-full text-left flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-primary-600 transition-colors"
+         aria-label="Configure team settings">
+          <ng-icon name="lucideSettings" />
+          Configurar Equipo
+       </button>
+    </div>
+  </div>
+</aside>
